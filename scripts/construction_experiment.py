@@ -26,7 +26,26 @@ Constructions (900 documents each, 2-4 authors, 2-6 consecutive sentences per au
   topic_rawstyle  [added 2026-11-16] as topic_style, but the style rank uses the UNSCALED raw feature vector
                   (minus the L2 distance of the raw 182-feature vectors, which sentence length dominates), i.e. a
                   filter on a stylistic vector that nobody standardised
+  embed_splice    [added 2026-11-26; opt-in, needs --embed-model] among the 20 sources closest in MEANING to the
+                  first segment (cosine of mean sentence embeddings), start the next author at the sentence whose
+                  embedding is most similar to the previous sentence. A pure meaning-similarity filter: no TF-IDF,
+                  no style or length rank. Closer in spirit to "similarity thresholds" than the word-based recipes.
 Only the splice choice changes; within-author text is untouched.
+
+With --embed-model every construction also gets a sixth measured cue, "embed_dissim" = 1 - cosine of the two
+sentence embeddings (all-MiniLM-L6-v2 by default; see embed_utils.py). The other columns are unchanged, so earlier
+runs' numbers are not affected.
+
+PRE-REGISTERED PREDICTION for embed_splice (written 2026-11-26, before any run; commit this before running):
+  E1 embed_dissim AUC < 0.40 on both sources (sanity: the filter selects on it).
+  E2 content overlap reversed, AUC <= 0.40, on both sources (meaning-similar sentences share content words).
+  E3 trigram_dissim reversed, AUC <= 0.47, on both sources.
+  E4 |log length ratio| NOT reversed like PAN Hard: AUC >= 0.40 on both sources (MiniLM similarity is not
+     length-driven), so criterion C2 of construction_profile_check.py fails.
+  E5 fw_dist and punct_dist within 0.05 of chance or normal (> 0.5) on both sources.
+  E6 embed_splice meets at most 2 of C1-C5 (like every earlier recipe): a meaning filter alone does not reproduce
+     PAN Hard's length-led profile.
+Report all six whatever the outcome.
 The two added constructions test whether a content + length-dominated filter reproduces PAN 2025 Hard's length-led
 PROFILE, not just its signs. Pre-registered criteria (critic, 2026-11-09; checked by construction_profile_check.py):
 C1 content <= 0.35; C2 |log length ratio| <= 0.35; C3 fw unmatched <= 0.45 and >= 0.47 at exact length; C4 punct
@@ -43,6 +62,9 @@ does not select on stay normal or go to chance.
 Run from D:\\sass-tad (model-free, CPU, no spaCy):
     python scripts/construction_experiment.py --source pan --data-root data/raw/pan2025_full --name reddit2025
     python scripts/construction_experiment.py --source c50 --c50-dir "C:\\Users\\Admin\\Downloads\\reuter+50+50" --name c50
+Embedding recipe (pip install sentence-transformers first; GPU used if present):
+    python scripts/construction_experiment.py --source pan --data-root data/raw/pan2025_full --source-split test --name reddit2025test_emb --constructions random,content_splice,topic_style,embed_splice --embed-model sentence-transformers/all-MiniLM-L6-v2
+    python scripts/construction_experiment.py --source c50 --c50-dir "C:\\Users\\Admin\\Downloads\\reuter+50+50" --name c50_emb --constructions random,content_splice,topic_style,embed_splice --embed-model sentence-transformers/all-MiniLM-L6-v2
 """
 import argparse
 import json
@@ -64,6 +86,7 @@ from pan_feature_direction import surface_distances  # noqa: E402
 CONSTRUCTIONS = ["random", "same_topic", "content_splice", "length_splice", "style_splice", "style_nolen",
                  "topic_style", "topic_length", "topic_rawstyle"]
 TOPIC_SPLICES = ("content_splice", "topic_style", "topic_length", "topic_rawstyle")
+EMBED_CONSTRUCTIONS = ["embed_splice"]  # opt-in: not in the default list, needs --embed-model
 LENGTH_FEATS = {"char_count", "word_count", "avg_sentence_length", "punct_period"}
 READ_FEATS = {"flesch_reading_ease", "gunning_fog", "coleman_liau", "avg_syllables_per_word", "complex_word_ratio"}
 
@@ -84,6 +107,10 @@ def parse_args():
     p.add_argument("--boot", type=int, default=200)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out-dir", default="results/construction")
+    p.add_argument("--embed-model", default=None,
+                   help="sentence-transformers model (e.g. sentence-transformers/all-MiniLM-L6-v2); enables "
+                        "embed_splice and the embed_dissim cue")
+    p.add_argument("--embed-cache", default="results/embeddings")
     return p.parse_args()
 
 
@@ -143,7 +170,8 @@ def load_units(args, rng):
     return units, sentences
 
 
-def build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen, n_docs, seed, guard, raw=None):
+def build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen, n_docs, seed, guard, raw=None,
+          emb=None):
     """guard = (text_of_sentence_id, natural_pairs): a candidate segment is skipped if it repeats any sentence
     text already in the document, and a splice is skipped if (previous sentence, new first sentence) occurs as a
     natural same-author adjacent pair anywhere in the source (the same text can sit in several source documents)."""
@@ -153,6 +181,10 @@ def build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen
     text, natural = guard
     unit_texts = [frozenset(text[i] for i in ids) for _, ids in units]
     stats = {"splices": 0, "skipped_options": 0}
+    if construction in EMBED_CONSTRUCTIONS:
+        if emb is None:
+            raise SystemExit(f"{construction} needs --embed-model")
+        sent_emb, unit_emb = emb
 
     def clash(u, doc_texts):
         return not unit_texts[u].isdisjoint(doc_texts)
@@ -183,6 +215,8 @@ def build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen
         sims = None
         if construction == "same_topic" or construction in TOPIC_SPLICES:
             sims = (unit_vec @ unit_vec[first].T).toarray().ravel()
+        elif construction in EMBED_CONSTRUCTIONS:
+            sims = unit_emb @ unit_emb[first]
         for k in range(1, n_seg):
             allowed = np.flatnonzero(~np.isin(keys, list(used)))
             prev = segs[-1][1][-1]
@@ -198,7 +232,7 @@ def build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen
                 u = top[rng.randint(len(top))]
                 seg = window(u, lengths[k])
             else:
-                if construction in TOPIC_SPLICES:
+                if construction in TOPIC_SPLICES or construction in EMBED_CONSTRUCTIONS:
                     order = allowed[np.argsort(-sims[allowed])]
                     cands = [u for u in order[:200] if not clash(u, doc_texts)][:20] or list(order[:20])
                 else:
@@ -212,6 +246,8 @@ def build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen
                 first_ids = np.array([o[2] for o in opts])
                 if construction == "content_splice":
                     score = (sent_vec[first_ids] @ sent_vec[prev].T).toarray().ravel()
+                elif construction == "embed_splice":
+                    score = sent_emb[first_ids] @ sent_emb[prev]
                 elif construction == "length_splice":
                     score = -np.abs(np.log((words[first_ids] + 1) / (words[prev] + 1)))
                 elif construction == "style_splice":
@@ -285,8 +321,16 @@ def main():
     print(f"Style vectors: {int(keep.sum())} of {len(names)} features kept "
           + ", ".join(f"{g} {int(((grp == g) & keep).sum())}" for g in GROUPS) + f" ({time.time() - t0:.0f}s)")
 
+    emb = None
+    if args.embed_model:
+        from embed_utils import encode, unit_rows
+        sent_emb = encode(sentences, args.embed_model, args.embed_cache)
+        unit_emb = unit_rows(np.stack([sent_emb[ids].mean(0) for _, ids in units]))
+        emb = (sent_emb, unit_emb)
+        print(f"Embeddings ready: {sent_emb.shape} ({time.time() - t0:.0f}s)")
+
     cols = ["content overlap", "|log length ratio|", "|d words|", "fw_dist", "trigram_dissim", "punct_dist",
-            "all_z"] + GROUPS + ["all_z_no_len_read"]
+            "all_z"] + GROUPS + ["all_z_no_len_read"] + (["embed_dissim"] if emb else [])
     summary = {"name": args.name, "source": args.source, "constructions": {}}
     print("\n" + "=" * 120)
     print(f"{args.name}: cue direction at author changes under each construction (AUC; N > 0.5 normal, R < 0.5 reversed)")
@@ -297,7 +341,7 @@ def main():
     for construction in [c.strip() for c in args.constructions.split(",") if c.strip()]:
         seed = args.seed + zlib.crc32(construction.encode()) % 10000
         docs, st = build(construction, units, unit_vec, sent_vec, words, style_all, style_nolen, args.n_docs, seed,
-                         guard, raw=V)
+                         guard, raw=V, emb=emb)
         # leak check: change boundaries whose two sentences are a natural same-author pair somewhere in the source
         leak = np.mean([(sentences[d["ids"][i]], sentences[d["ids"][i + 1]]) in natural
                         for d in docs for i in range(len(d["labels"])) if d["labels"][i] == 1])
@@ -317,6 +361,8 @@ def main():
         fam += [np.linalg.norm(D[:, (grp == g) & keep], axis=1) for g in GROUPS]
         fam += [np.linalg.norm(D[:, nolen], axis=1)]
         M = np.column_stack([-ovl, lr, dw, surf, np.column_stack(fam)])
+        if emb:
+            M = np.column_stack([M, 1.0 - np.einsum("ij,ij->i", emb[0][a], emb[0][b])])
         aucs = [auc_fast(M[:, j], y) for j in range(M.shape[1])]
         lo, hi = boot_ci(lambda i, cid: np.array([auc_fast(M[i, j], y[i]) for j in range(M.shape[1])]),
                          doc_index(doc), args.boot, rng)
