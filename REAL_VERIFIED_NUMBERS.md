@@ -1723,6 +1723,87 @@ logs_user/clue_baselines.log (results/clue_baselines.json on the user's machine)
 
 ---
 
+**(R) Meaning similarity (sentence embeddings) and slide examples, run by the user 2026-11-27 with
+scripts/run_new_experiments.py. Logs: logs/hard_examples.log, logs/embedding_clue_pan2025.log,
+logs/construction_reddit2025test_emb.log, logs/construction_c50_emb.log, logs/construction_profile_emb.log. Results:
+results/embedding_clue/pan2025.json, results/construction/{reddit2025test_emb,c50_emb}_summary.json,
+results/construction/profile_check_emb.json, results/slide_examples/hard_examples.md. Model-free except the
+encoder: sentence-transformers/all-MiniLM-L6-v2, unit-normalised; cue embed_dissim = 1 - cosine. All AUCs: P(change
+more dissimilar than same-author), 95% CIs from 200 document resamples. Total run time about 12 minutes.**
+
+- Pre-registration: P1-P5 (embedding_clue_pan.py) and E1-E6 (construction_experiment.py) were written into the
+  docstrings on 2026-11-26 before any run. TO CONFIRM: whether they were committed before the run (if not, say
+  "written before the run" in the paper, not "pre-registered in a commit").
+- Sanity checks, pass. hard_examples.py refits the content TF-IDF and gets Hard test content-overlap AUC 0.282 (paper
+  0.283) and |log length ratio| 0.281 (paper 0.281). Hard test: 900 documents, 11,077 boundaries, 1,911 changes (clue
+  baselines count 11,080 boundaries; the 3 missing come from load_split trimming to the shorter of text and truth).
+  Random joining keeps every earlier column at the values of (J)/(L) (Reddit test: content 0.654, trigrams 0.658; C50:
+  0.764, 0.716; content_splice and topic_style also unchanged), so adding the embedding column changed nothing else.
+- Base rates for the slide example (PAN 2025 Hard TEST, descriptive, no CI): boundaries sharing at least one content
+  word: changes 76%, same-author 34%. Mean content overlap 0.160 vs 0.063. Median length ratio (longer / shorter)
+  1.29x vs 1.71x. 151 documents contain both a look-alike change (>= 2 shared content words, |log length ratio| <= 0.25)
+  and a clearly unlike same-author pair (no shared content word, |log length ratio| >= 0.5); 295 look-alike changes in
+  all. The list is sorted by shared words, so the first pairs are the most extreme (pair 1 at the 100th percentile of
+  overlap); pick a slide example at roughly the 70th-90th percentile and state the base rate next to it.
+- Slide 11 example (chosen by hand, 2026-11-27, from hard_examples.py --pct-lo 70 --pct-hi 90, output
+  results/slide_examples/hard_examples_p70_90.md: 61 documents qualify, 109 look-alike changes): PAN 2025 Hard test
+  doc 790, author change at boundary 0 (overlap 0.360, 89th percentile among changes; 32 vs 30 words; shared: app,
+  apple, musk, store) next to same-author boundary 6 of the same document (overlap 0.000; 35 vs 13 words). Backup: doc
+  882 (boundary 5 vs 1; not used because B reads like a reply echoing A). Sentences shown verbatim.
+- Meaning similarity on PAN 2025 (embed_dissim AUC [CI]; "| ovl" = within content-overlap bins: no shared content
+  word, then 10 quantile bins of positive overlap; lags on boundaries whose two previous boundaries are same-author):
+
+  | Level / split | content ovl | embed | embed, matched overlap | lag 1 | lag 2 | lag 3 |
+  |---|---|---|---|---|---|---|
+  | Easy validation | 0.629 | 0.870 [0.862, 0.877] | 0.830 | 0.875 | 0.760 | 0.712 |
+  | Medium validation | 0.558 | 0.693 [0.681, 0.706] | 0.694 | 0.733 | 0.675 | 0.590 |
+  | Hard validation | 0.277 | 0.169 [0.161, 0.178] | 0.179 [0.163, 0.194] | 0.170 | 0.461 [0.444, 0.479] | 0.452 [0.432, 0.471] |
+  | Easy test | 0.632 | 0.861 | 0.817 | 0.871 | 0.762 | 0.704 |
+  | Medium test | 0.557 | 0.669 | 0.665 | 0.706 | 0.663 | 0.590 |
+  | Hard test | 0.282 | 0.168 [0.159, 0.180] | 0.175 [0.160, 0.193] | 0.168 | 0.457 | 0.452 |
+
+  Meaning similarity is the most reversed clue measured on Hard (content 0.277, length 0.287, trigrams 0.259) and the
+  strongest normal-direction clue on Easy. Holding content-word overlap fixed barely changes it on Hard (0.169 ->
+  0.179). On Easy and Medium the drop with distance is gradual (topic continuity within an author's run); on Hard the
+  reversal is concentrated at the join (0.170 -> 0.461 / 0.452), as for content overlap (0.283 -> 0.482 / 0.482). Lags
+  2-3 are slightly but clearly below 0.5 (CIs exclude 0.5).
+- Pre-registered P1-P5: P1 holds (0.169 <= 0.40). P2 holds (0.179 < 0.47). P3 holds narrowly: lag 1 below lag 2, lags
+  2 and 3 within 0.05 of chance (0.039 and 0.048 from 0.5; the bar was 0.05). P4 holds (0.870 >= 0.60). P5 holds (test
+  0.168 / 0.175, same signs). 5 of 5.
+- Constructions with the embedding column (900 documents each; Reddit = PAN 2025 TEST segments, C50 = Reuters):
+
+  | Recipe | content | abs. log len | fw | trigram | punct | embed |
+  |---|---|---|---|---|---|---|
+  | random, Reddit | 0.654 | 0.580 | 0.557 | 0.658 | 0.586 | 0.847 [0.838, 0.857] |
+  | random, C50 | 0.764 | 0.532 | 0.540 | 0.716 | 0.555 | 0.889 [0.881, 0.896] |
+  | content_splice, Reddit | 0.226 | 0.567 | 0.536 | 0.426 | 0.571 | 0.556 [0.542, 0.570] |
+  | content_splice, C50 | 0.160 | 0.521 | 0.495 | 0.343 | 0.504 | 0.447 [0.433, 0.462] |
+  | topic_style, Reddit | 0.358 | 0.450 | 0.394 | 0.394 | 0.504 | 0.591 [0.576, 0.606] |
+  | topic_style, C50 | 0.314 | 0.405 | 0.302 | 0.305 | 0.445 | 0.527 [0.513, 0.542] |
+  | embed_splice, Reddit | 0.438 [0.424, 0.449] | 0.477 | 0.490 | 0.422 | 0.503 | 0.232 [0.223, 0.242] |
+  | embed_splice, C50 | 0.406 [0.393, 0.419] | 0.478 | 0.475 | 0.394 | 0.460 | 0.187 [0.178, 0.196] |
+  | PAN 2025 Hard validation | 0.277 | 0.287 | 0.411 | 0.259 | 0.419 | 0.169 |
+
+  embed_splice guard: 0.00% of changes are natural same-author pairs (1 candidate skipped on C50, 0 on Reddit).
+- Pre-registered E1-E6: E1 holds (0.232 / 0.187 < 0.40). E2 FAILS: content overlap 0.438 / 0.406, predicted <= 0.40 on
+  both sources (joining on meaning only weakly reverses shared content words). E3 holds (0.422 / 0.394 <= 0.47). E4
+  holds (0.477 / 0.478 >= 0.40). E5 holds (fw 0.490 / 0.475, punct 0.503 / 0.460, all within 0.05 of chance). E6 holds:
+  embed_splice meets only C5 on both sources (Reddit C5 trigram 0.412; C50 0.384). 5 of 6.
+- Profile check (construction_profile_check.py, criteria C1-C7 as before): no recipe meets C1-C5 on either source.
+  Reddit: content_splice C1 + C6; topic_style C5 + C6; embed_splice C5 only. C50: content_splice C1; topic_style C1 + C5;
+  embed_splice C5 only. Placement AUC: embed_splice 0.531 / 0.509 (PAN Hard 0.718).
+- Allowed wording: "At PAN 2025 Hard author changes the two sentences are also closer in meaning, as measured by
+  sentence-embedding similarity (AUC 0.169 validation, 0.168 test), and this holds at matched content-word overlap
+  (0.179 / 0.175)." "Joining on meaning similarity reverses meaning similarity and character trigrams but not length,
+  and meets only one of the five criteria." "The word- and style-based recipes leave meaning similarity normal or only
+  mildly reversed (0.447 to 0.591), while PAN 2025 Hard reverses it more strongly than any recipe, including the one
+  that selects on it (0.169 vs 0.232 / 0.187)."
+- NOT allowed: "PAN built Hard with sentence embeddings" or "PAN filtered on meaning"; "meaning similarity explains
+  the reversal"; "independent of wording" (only content-word overlap was held fixed, and only one encoder was used);
+  "PAN filtered more strictly than our recipe" (candidate pools differ; the comparison is descriptive).
+
+---
+
 **Literature read in full, 2026-11-17 (uploaded PDFs; one reader per paper, claims checked against the text with page
 numbers).**
 
@@ -1816,6 +1897,12 @@ from 20 random sources; curriculum = Easy, then Easy + Medium, then all three le
 ---
 
 ## Still open / not yet done
+
+Added 2026-11-27:
+- DONE and verified in (R): meaning-similarity clue on PAN 2025 (P1-P5 hold), embed_splice construction (E2 fails,
+  the rest hold), slide-11 base rates and candidate examples.
+- TO CONFIRM: whether the P1-P5 / E1-E6 docstrings were committed before the run.
+- Optional follow-up (not run): a recipe joining on meaning AND length, with predictions written first.
 
 Added 2026-11-17:
 - DONE and verified in (Q): scripts/clue_baselines.py version 2 (clue-only and position-only baselines).

@@ -58,6 +58,9 @@ def parse_args():
                    help="contrast same-author pair: |log length ratio| at least (0.5 = about 1.65x longer)")
     p.add_argument("--keep-rough", action="store_true", help="do not drop sentences with profanity")
     p.add_argument("--n", type=int, default=15, help="candidates per section")
+    p.add_argument("--pct-lo", type=float, default=0.0,
+                   help="keep look-alike changes whose overlap is at or above this percentile among all changes")
+    p.add_argument("--pct-hi", type=float, default=100.0, help="... and at or below this percentile")
     p.add_argument("--out", default="results/slide_examples/hard_examples.md")
     return p.parse_args()
 
@@ -102,6 +105,9 @@ def main():
     w = out.append
     w(f"# PAN 2025 {a.tier} ({a.split}): author changes that look alike\n")
     w(f"{len(docs)} documents, {len(y)} boundaries, {int(y.sum())} author changes.\n")
+    if a.pct_lo > 0 or a.pct_hi < 100:
+        w(f"Look-alike changes limited to the {a.pct_lo:.0f}th-{a.pct_hi:.0f}th percentile of overlap among all "
+          "changes.\n")
     w("## 1. Base rates (put one of these on the slide next to the example)\n")
     w("| | Author change | Same author |")
     w("|---|---|---|")
@@ -132,7 +138,8 @@ def main():
         return lines
 
     def lookalike(r):
-        return r["y"] == 1 and r["ok"] and len(r["shared"]) >= a.min_shared and r["loglen"] <= a.max_loglen
+        return (r["y"] == 1 and r["ok"] and len(r["shared"]) >= a.min_shared and r["loglen"] <= a.max_loglen
+                and a.pct_lo <= pct(r["ovl"]) <= a.pct_hi)
 
     def contrast(r):
         return r["y"] == 0 and r["ok"] and not r["shared"] and r["loglen"] >= a.min_loglen_contrast

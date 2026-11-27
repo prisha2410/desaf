@@ -1,0 +1,76 @@
+
+========================================================================================================================
+reddit2025test_emb: profile and lag (same code as pan_extra_checks.py)
+========================================================================================================================
+  reddit2025test_emb random    unmatched       fw / trigram / punct 0.557 N [0.545, 0.571]  0.658 N [0.649, 0.668]  0.586 N [0.575, 0.596]   (changes in informative cells: 100%)
+  reddit2025test_emb random    exact length    fw / trigram / punct 0.560 N [0.541, 0.580]  0.678 N [0.655, 0.696]  0.561 N [0.540, 0.584]   (changes in informative cells: 93%)
+  reddit2025test_emb random    length x topic  fw / trigram / punct 0.527 N [0.503, 0.549]  0.590 N [0.570, 0.610]  0.548 N [0.526, 0.568]   (changes in informative cells: 84%)
+  reddit2025test_emb random    n=  2426 changes= 1065 | content lag1/2/3 0.646 N [0.630, 0.660] 0.616 N [0.603, 0.633] 0.598 N [0.586, 0.611]
+                                                      | trigram lag1/2/3 0.656 N [0.636, 0.676] 0.631 N [0.607, 0.653] 0.612 N [0.591, 0.631]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.0%, no-changes 0.7%
+  reddit2025test_emb content_splice unmatched       fw / trigram / punct 0.536 N [0.524, 0.550]  0.426 R [0.412, 0.438]  0.571 N [0.558, 0.584]   (changes in informative cells: 100%)
+  reddit2025test_emb content_splice exact length    fw / trigram / punct 0.515 N [0.497, 0.534]  0.353 R [0.332, 0.373]  0.541 N [0.524, 0.559]   (changes in informative cells: 93%)
+  reddit2025test_emb content_splice length x topic  fw / trigram / punct 0.566 N [0.516, 0.607]  0.625 N [0.579, 0.668]  0.543 N [0.504, 0.585]   (changes in informative cells: 48%)
+  reddit2025test_emb content_splice n=  2851 changes= 1085 | content lag1/2/3 0.221 R [0.204, 0.241] 0.526 N [0.508, 0.540] 0.521 N [0.507, 0.537]
+                                                      | trigram lag1/2/3 0.435 R [0.412, 0.456] 0.569 N [0.548, 0.589] 0.562 N [0.542, 0.581]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.3%, no-changes 0.6%
+  reddit2025test_emb topic_style unmatched       fw / trigram / punct 0.394 R [0.383, 0.405]  0.394 R [0.382, 0.405]  0.504 N [0.492, 0.516]   (changes in informative cells: 100%)
+  reddit2025test_emb topic_style exact length    fw / trigram / punct 0.399 R [0.379, 0.420]  0.368 R [0.349, 0.387]  0.547 N [0.527, 0.566]   (changes in informative cells: 92%)
+  reddit2025test_emb topic_style length x topic  fw / trigram / punct 0.420 R [0.390, 0.457]  0.424 R [0.396, 0.457]  0.535 N [0.500, 0.569]   (changes in informative cells: 56%)
+  reddit2025test_emb topic_style n=  2942 changes= 1155 | content lag1/2/3 0.376 R [0.355, 0.392] 0.544 N [0.526, 0.564] 0.524 N [0.507, 0.540]
+                                                      | trigram lag1/2/3 0.414 R [0.392, 0.433] 0.565 N [0.546, 0.585] 0.541 N [0.520, 0.562]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.3%, no-changes 0.4%
+  reddit2025test_emb embed_splice unmatched       fw / trigram / punct 0.490 R [0.476, 0.501]  0.422 R [0.409, 0.435]  0.503 N [0.492, 0.518]   (changes in informative cells: 100%)
+  reddit2025test_emb embed_splice exact length    fw / trigram / punct 0.499 R [0.484, 0.516]  0.415 R [0.393, 0.435]  0.538 N [0.519, 0.559]   (changes in informative cells: 94%)
+  reddit2025test_emb embed_splice length x topic  fw / trigram / punct 0.494 R [0.468, 0.521]  0.412 R [0.384, 0.442]  0.534 N [0.507, 0.559]   (changes in informative cells: 69%)
+  reddit2025test_emb embed_splice n=  3228 changes= 1147 | content lag1/2/3 0.429 R [0.413, 0.443] 0.532 N [0.519, 0.543] 0.539 N [0.525, 0.554]
+                                                      | trigram lag1/2/3 0.426 R [0.404, 0.445] 0.529 N [0.509, 0.544] 0.549 N [0.528, 0.566]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.2%, no-changes 0.5%
+
+  CRITERIA vs PAN 2025 Hard (validation reference in brackets)
+  construction                C1 content           C2 |loglen|          C3 fw u->len       C4 punct u->len            C5 tri LxT          C6 lag 1/2/3         C7 short/long             placement   C1-C5?
+  [PAN 2025 Hard]                  0.277                 0.287          0.411->0.490          0.419->0.546                 0.427     0.283/0.482/0.482                  0.39                 0.718
+  random                         0.654 -               0.580 -        0.557->0.560 -        0.586->0.561 -               0.590 -   0.646/0.616/0.598 -                1.17 -                 0.463   no
+  content_splice                 0.226 +               0.567 -        0.536->0.515 -        0.571->0.541 -               0.625 -   0.221/0.526/0.521 +                1.10 -                 0.471   no
+  topic_style                    0.358 -               0.450 -        0.394->0.399 -        0.504->0.547 -               0.424 +   0.376/0.544/0.524 +                0.90 -                 0.542   no
+  embed_splice                   0.438 -               0.477 -        0.490->0.499 -        0.503->0.538 -               0.412 +   0.429/0.532/0.539 -                0.81 -                 0.531   no
+  (+ = criterion met, - = not met; 'u->len' = unmatched -> exact matched length)
+
+========================================================================================================================
+c50_emb: profile and lag (same code as pan_extra_checks.py)
+========================================================================================================================
+  c50_emb random               unmatched       fw / trigram / punct 0.540 N [0.526, 0.553]  0.716 N [0.705, 0.725]  0.555 N [0.542, 0.567]   (changes in informative cells: 100%)
+  c50_emb random               exact length    fw / trigram / punct 0.539 N [0.521, 0.561]  0.773 N [0.759, 0.789]  0.557 N [0.538, 0.574]   (changes in informative cells: 98%)
+  c50_emb random               length x topic  fw / trigram / punct 0.470 R [0.438, 0.494]  0.625 N [0.594, 0.652]  0.535 N [0.507, 0.565]   (changes in informative cells: 85%)
+  c50_emb random               n=  4582 changes= 1430 | content lag1/2/3 0.757 N [0.744, 0.768] 0.715 N [0.704, 0.727] 0.718 N [0.707, 0.732]
+                                                      | trigram lag1/2/3 0.700 N [0.686, 0.716] 0.646 N [0.633, 0.663] 0.649 N [0.636, 0.664]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.0%, no-changes 0.0%
+  c50_emb content_splice       unmatched       fw / trigram / punct 0.495 R [0.481, 0.505]  0.343 R [0.329, 0.356]  0.504 N [0.490, 0.518]   (changes in informative cells: 100%)
+  c50_emb content_splice       exact length    fw / trigram / punct 0.475 R [0.457, 0.494]  0.279 R [0.263, 0.296]  0.483 R [0.465, 0.500]   (changes in informative cells: 98%)
+  c50_emb content_splice       length x topic  fw / trigram / punct 0.536 N [0.494, 0.576]  0.504 N [0.461, 0.545]  0.502 N [0.468, 0.540]   (changes in informative cells: 63%)
+  c50_emb content_splice       n=  4667 changes= 1403 | content lag1/2/3 0.155 R [0.140, 0.165] 0.547 N [0.528, 0.563] 0.552 N [0.537, 0.566]
+                                                      | trigram lag1/2/3 0.344 R [0.326, 0.362] 0.565 N [0.548, 0.579] 0.571 N [0.556, 0.587]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.4%, no-changes 0.0%
+  c50_emb topic_style          unmatched       fw / trigram / punct 0.302 R [0.292, 0.316]  0.305 R [0.291, 0.317]  0.445 R [0.433, 0.458]   (changes in informative cells: 100%)
+  c50_emb topic_style          exact length    fw / trigram / punct 0.301 R [0.282, 0.318]  0.294 R [0.277, 0.311]  0.457 R [0.438, 0.476]   (changes in informative cells: 98%)
+  c50_emb topic_style          length x topic  fw / trigram / punct 0.326 R [0.297, 0.361]  0.392 R [0.363, 0.426]  0.471 R [0.447, 0.509]   (changes in informative cells: 74%)
+  c50_emb topic_style          n=  4787 changes= 1463 | content lag1/2/3 0.304 R [0.289, 0.318] 0.576 N [0.561, 0.592] 0.576 N [0.559, 0.591]
+                                                      | trigram lag1/2/3 0.301 R [0.286, 0.316] 0.545 N [0.529, 0.562] 0.562 N [0.547, 0.577]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.1%, no-changes 0.0%
+  c50_emb embed_splice         unmatched       fw / trigram / punct 0.475 R [0.461, 0.486]  0.394 R [0.380, 0.407]  0.460 R [0.448, 0.474]   (changes in informative cells: 100%)
+  c50_emb embed_splice         exact length    fw / trigram / punct 0.490 R [0.469, 0.503]  0.365 R [0.345, 0.383]  0.455 R [0.439, 0.470]   (changes in informative cells: 98%)
+  c50_emb embed_splice         length x topic  fw / trigram / punct 0.515 N [0.482, 0.541]  0.384 R [0.355, 0.412]  0.457 R [0.427, 0.486]   (changes in informative cells: 76%)
+  c50_emb embed_splice         n=  4646 changes= 1416 | content lag1/2/3 0.407 R [0.391, 0.425] 0.570 N [0.554, 0.588] 0.562 N [0.547, 0.579]
+                                                      | trigram lag1/2/3 0.393 R [0.378, 0.410] 0.548 N [0.533, 0.564] 0.545 N [0.531, 0.562]
+                               near-duplicate (content cosine >= 0.8) of a previous-run sentence: changes 0.5%, no-changes 0.0%
+
+  CRITERIA vs PAN 2025 Hard (validation reference in brackets)
+  construction                C1 content           C2 |loglen|          C3 fw u->len       C4 punct u->len            C5 tri LxT          C6 lag 1/2/3         C7 short/long             placement   C1-C5?
+  [PAN 2025 Hard]                  0.277                 0.287          0.411->0.490          0.419->0.546                 0.427     0.283/0.482/0.482                  0.39                 0.718
+  random                         0.764 -               0.532 -        0.540->0.539 -        0.555->0.557 -               0.625 -   0.757/0.715/0.718 -                1.20 -                 0.492   no
+  content_splice                 0.160 +               0.521 -        0.495->0.475 -        0.504->0.483 -               0.504 -   0.155/0.547/0.552 -                1.40 -                 0.463   no
+  topic_style                    0.314 +               0.405 -        0.302->0.301 -        0.445->0.457 -               0.392 +   0.304/0.576/0.576 -                0.97 -                 0.549   no
+  embed_splice                   0.406 -               0.478 -        0.475->0.490 -        0.460->0.455 -               0.384 +   0.407/0.570/0.562 -                1.05 -                 0.509   no
+  (+ = criterion met, - = not met; 'u->len' = unmatched -> exact matched length)
+
+Saved results/construction/profile_check_emb.json

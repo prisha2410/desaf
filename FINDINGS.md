@@ -132,6 +132,34 @@ Numbers only, no mechanism sentence (that was the rule fixed before the run).
 - The cross-level transfer numbers come from logistic regression, not from the tree model; say so.
 - **Do not write:** "position carries little signal" (the test failed), "DeSAF learns the clues", "the clues explain DeSAF", "DeSAF does not know the level" (say "is not given the level").
 
+### 2i. Meaning similarity [(R)]
+
+**We write:** "At PAN 2025 Hard author changes the two sentences are also closer in meaning, as measured by sentence-embedding similarity (AUC 0.169 validation, 0.168 test), and this holds at matched content-word overlap (0.179 / 0.175). Joining on meaning similarity reverses that clue and character trigrams, but not length, and meets only one of the five criteria. The word- and style-based recipes leave meaning similarity normal or only mildly reversed (0.447 to 0.591), while PAN 2025 Hard reverses it more strongly than any recipe, including the one that selects on it (0.169 vs 0.232 / 0.187)."
+
+| Meaning similarity (embedding AUC) | Validation | Test |
+|---|---|---|
+| PAN 2025 Easy | 0.870 | 0.861 |
+| PAN 2025 Medium | 0.693 | 0.669 |
+| PAN 2025 Hard | 0.169 | 0.168 |
+| PAN 2025 Hard, matched content overlap | 0.179 | 0.175 |
+
+| Recipe (Reddit / C50) | content | length | trigrams | meaning |
+|---|---|---|---|---|
+| random | 0.654 / 0.764 | 0.580 / 0.532 | 0.658 / 0.716 | 0.847 / 0.889 |
+| content_splice | 0.226 / 0.160 | 0.567 / 0.521 | 0.426 / 0.343 | 0.556 / 0.447 |
+| topic_style | 0.358 / 0.314 | 0.450 / 0.405 | 0.394 / 0.305 | 0.591 / 0.527 |
+| embed_splice | 0.438 / 0.406 | 0.477 / 0.478 | 0.422 / 0.394 | 0.232 / 0.187 |
+
+- Meaning similarity is the most reversed clue we measured on Hard and the strongest normal one on Easy.
+- On Hard it sits at the join: lag 1 / 2 / 3 = 0.170 / 0.461 / 0.452, as for content (0.283 / 0.482 / 0.482). Lags 2-3 are slightly below 0.5.
+- Encoder: all-MiniLM-L6-v2, one model. Predictions P1-P5 and E1-E6 were written before the run; all hold except E2.
+- **Say with it:** this narrows what PAN may have done (whatever built Hard made joins close in meaning as well as in words and length); it does not identify the recipe.
+- **Do not write:** "PAN built Hard with sentence embeddings", "PAN filtered on meaning", "meaning similarity explains the reversal", "independent of wording" (only content-word overlap was held fixed), "PAN filtered more strictly than our recipe" (the candidate pools differ).
+
+### Slide example base rates [(R)]
+
+PAN 2025 Hard test, descriptive: 76% of author changes share at least one content word, against 34% of same-author pairs; median length ratio 1.29x at changes, 1.71x within an author. Show the example next to one of these numbers, and pick an example at roughly the 70th-90th percentile of overlap, not the most extreme.
+
 ## Finding 3: The level flag helps, but only when it is right
 
 ### 3a. The oracle gain [section 11, (N)]
@@ -207,13 +235,14 @@ Report these. They make the rest more believable.
 - Boilerplate masking: neither pre-registered sentence triggered [(O)].
 - Router: predicted test accuracy 0.88-0.95, got 0.854; the router-fed head does not recover the gain [(P)].
 - Clue baselines: relative position alone was predicted to reach ROC-AUC at most 0.55 on every level; it reached 0.59-0.63 [(Q)].
+- Meaning-similarity recipe (embed_splice): content overlap was predicted to reverse to at most 0.40 on both sources; it reached 0.438 (Reddit) and 0.406 (C50) [(R)]. The other five predictions for the recipe and all five for the meaning clue on PAN held.
 
 ## Limitations to state
 
 1. Test scores are post hoc on released labels, not a blind submission.
 2. Three encoder seeds. Architecture claims rest on all three.
 3. The tier-aware head uses the true level (oracle) and is trained on the validation split. One learned router on one dataset did not recover its gain.
-4. The joining experiments show sufficiency, not how PAN built Hard.
+4. The joining experiments show sufficiency, not how PAN built Hard. Meaning similarity is measured with one encoder (all-MiniLM-L6-v2).
 5. 2025 vs 2026 is a descriptive contrast between two editions that differ in many ways.
 6. Part of the Easy and Medium scores sits next to 42 repeated lines.
 

@@ -1,0 +1,50 @@
+Source: 4961 C50 articles
+109290 sentences; content TF-IDF ready (9s)
+  style vectors 50000/109290 (24s)
+  style vectors 100000/109290 (33s)
+Style vectors: 112 of 182 features kept length 4, readability 5, punctuation 2, function_words 97, other_surface 4 (36s)
+Embeddings: loaded results\embeddings\sentence-transformers_all-MiniLM-L6-v2_109290_c1c4d8b813a7.npy
+Embeddings ready: (109290, 384) (36s)
+
+========================================================================================================================
+c50_emb: cue direction at author changes under each construction (AUC; N > 0.5 normal, R < 0.5 reversed)
+content overlap AUC = P(change shares LESS content than no-change); the others = P(change more dissimilar)
+========================================================================================================================
+
+RANDOM  docs 900, boundaries 9784, change rate 0.183; content overlap change/within 0.0053/0.0846 (ratio 0.06); words change/within |log ratio| 0.517/0.467
+  guard: 0.00% of change boundaries are a natural same-author pair in the source; 0 candidate splice points skipped for that reason over 0 splices
+        content overlap   |log length ratio|            |d words|              fw_dist       trigram_dissim           punct_dist                all_z
+                0.764 N              0.532 N              0.536 N              0.540 N              0.716 N              0.555 N              0.563 N
+         [0.757, 0.772]       [0.518, 0.548]       [0.521, 0.551]       [0.528, 0.553]       [0.705, 0.726]       [0.543, 0.567]       [0.549, 0.575]
+                 length          readability          punctuation       function_words        other_surface    all_z_no_len_read         embed_dissim
+                0.555 N              0.559 N              0.538 N              0.537 N              0.559 N              0.548 N              0.889 N
+         [0.539, 0.570]       [0.546, 0.574]       [0.526, 0.550]       [0.524, 0.549]       [0.546, 0.573]       [0.534, 0.561]       [0.881, 0.896]
+
+CONTENT_SPLICE  docs 900, boundaries 9781, change rate 0.179; content overlap change/within 0.2278/0.0862 (ratio 2.64); words change/within |log ratio| 0.514/0.481
+  guard: 0.00% of change boundaries are a natural same-author pair in the source; 0 candidate splice points skipped for that reason over 1750 splices
+        content overlap   |log length ratio|            |d words|              fw_dist       trigram_dissim           punct_dist                all_z
+                0.160 R              0.521 N              0.509 N              0.495 R              0.343 R              0.504 N              0.497 R
+         [0.152, 0.170]       [0.508, 0.535]       [0.495, 0.522]       [0.481, 0.507]       [0.330, 0.354]       [0.490, 0.516]       [0.483, 0.510]
+                 length          readability          punctuation       function_words        other_surface    all_z_no_len_read         embed_dissim
+                0.512 N              0.487 R              0.492 R              0.493 R              0.486 R              0.495 R              0.447 R
+         [0.498, 0.525]       [0.474, 0.499]       [0.479, 0.504]       [0.479, 0.506]       [0.472, 0.500]       [0.480, 0.509]       [0.433, 0.462]
+
+TOPIC_STYLE  docs 900, boundaries 10062, change rate 0.181; content overlap change/within 0.1445/0.0877 (ratio 1.65); words change/within |log ratio| 0.341/0.471
+  guard: 0.00% of change boundaries are a natural same-author pair in the source; 0 candidate splice points skipped for that reason over 1824 splices
+        content overlap   |log length ratio|            |d words|              fw_dist       trigram_dissim           punct_dist                all_z
+                0.314 R              0.405 R              0.401 R              0.302 R              0.305 R              0.445 R              0.257 R
+         [0.303, 0.326]       [0.393, 0.419]       [0.388, 0.414]       [0.290, 0.316]       [0.291, 0.317]       [0.433, 0.460]       [0.246, 0.270]
+                 length          readability          punctuation       function_words        other_surface    all_z_no_len_read         embed_dissim
+                0.388 R              0.374 R              0.453 R              0.286 R              0.398 R              0.278 R              0.527 N
+         [0.374, 0.401]       [0.361, 0.389]       [0.437, 0.467]       [0.272, 0.299]       [0.383, 0.413]       [0.265, 0.291]       [0.513, 0.542]
+
+EMBED_SPLICE  docs 900, boundaries 9801, change rate 0.180; content overlap change/within 0.1224/0.0816 (ratio 1.50); words change/within |log ratio| 0.443/0.472
+  guard: 0.00% of change boundaries are a natural same-author pair in the source; 1 candidate splice points skipped for that reason over 1768 splices
+        content overlap   |log length ratio|            |d words|              fw_dist       trigram_dissim           punct_dist                all_z
+                0.406 R              0.478 R              0.473 R              0.475 R              0.394 R              0.460 R              0.472 R
+         [0.393, 0.419]       [0.466, 0.490]       [0.460, 0.486]       [0.460, 0.487]       [0.380, 0.408]       [0.448, 0.472]       [0.459, 0.484]
+                 length          readability          punctuation       function_words        other_surface    all_z_no_len_read         embed_dissim
+                0.469 R              0.462 R              0.482 R              0.482 R              0.464 R              0.481 R              0.187 R
+         [0.455, 0.483]       [0.446, 0.476]       [0.468, 0.494]       [0.470, 0.493]       [0.448, 0.478]       [0.468, 0.492]       [0.178, 0.196]
+
+Saved results\construction\c50_emb_summary.json and the built documents (107s total)

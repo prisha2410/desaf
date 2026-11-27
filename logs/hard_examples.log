@@ -1,0 +1,22 @@
+# PAN 2025 hard (test): author changes that look alike
+
+900 documents, 11077 boundaries, 1911 author changes.
+
+## 1. Base rates (put one of these on the slide next to the example)
+
+| | Author change | Same author |
+|---|---|---|
+| share at least one content word | 76% | 34% |
+| mean content overlap (TF-IDF cosine) | 0.160 | 0.063 |
+| median length ratio (longer / shorter) | 1.29x | 1.71x |
+
+Sanity check against the paper: content-overlap AUC 0.282, |log length ratio| AUC 0.281 (below 0.5 = changes look more alike). For Hard test the paper reports 0.283 for content overlap; small differences come from refitting the TF-IDF here.
+
+## 2. Same-document pairs (151 documents qualify; first 15 shown)
+
+In each document below, the author change shares content words and has similar length, while a same-author boundary shares no content word and differs a lot in length.
+
+### Pair 1 (change at the 100th percentile of overlap among all changes)
+
+
+151 same-document pairs, 295 look-alike changes. Wrote results\slide_examples\hard_examples.md
