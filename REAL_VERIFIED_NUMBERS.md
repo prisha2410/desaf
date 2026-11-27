@@ -1732,8 +1732,9 @@ encoder: sentence-transformers/all-MiniLM-L6-v2, unit-normalised; cue embed_diss
 more dissimilar than same-author), 95% CIs from 200 document resamples. Total run time about 12 minutes.**
 
 - Pre-registration: P1-P5 (embedding_clue_pan.py) and E1-E6 (construction_experiment.py) were written into the
-  docstrings on 2026-11-26 before any run. TO CONFIRM: whether they were committed before the run (if not, say
-  "written before the run" in the paper, not "pre-registered in a commit").
+  docstrings on 2026-11-26 and committed before any run: commit a0a77ff at 2026-11-27 05:24:53 +0530; the first
+  embedding cache file was written at 05:34:14 (an interrupted first run), the logs of the reported run at 05:48 and
+  later. Paper wording: "committed before the run (a0a77ff)".
 - Sanity checks, pass. hard_examples.py refits the content TF-IDF and gets Hard test content-overlap AUC 0.282 (paper
   0.283) and |log length ratio| 0.281 (paper 0.281). Hard test: 900 documents, 11,077 boundaries, 1,911 changes (clue
   baselines count 11,080 boundaries; the 3 missing come from load_split trimming to the shorter of text and truth).
@@ -1901,7 +1902,6 @@ from 20 random sources; curriculum = Easy, then Easy + Medium, then all three le
 Added 2026-11-27:
 - DONE and verified in (R): meaning-similarity clue on PAN 2025 (P1-P5 hold), embed_splice construction (E2 fails,
   the rest hold), slide-11 base rates and candidate examples.
-- TO CONFIRM: whether the P1-P5 / E1-E6 docstrings were committed before the run.
 - Optional follow-up (not run): a recipe joining on meaning AND length, with predictions written first.
 
 Added 2026-11-17:
